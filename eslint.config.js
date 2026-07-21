@@ -1,0 +1,45 @@
+import js from '@eslint/js';
+
+export default [
+  { ignores: ['dist/**', 'node_modules/**', 'work/**', 'playwright-report/**', 'test-results/**'] },
+  js.configs.recommended,
+  {
+    files: ['**/*.js'],
+    languageOptions: {
+      ecmaVersion: 2023,
+      sourceType: 'module',
+      globals: {
+        window: 'readonly',
+        document: 'readonly',
+        navigator: 'readonly',
+        localStorage: 'readonly',
+        sessionStorage: 'readonly',
+        indexedDB: 'readonly',
+        crypto: 'readonly',
+        CustomEvent: 'readonly',
+        HTMLElement: 'readonly',
+        HTMLDialogElement: 'readonly',
+        FileReader: 'readonly',
+        Blob: 'readonly',
+        URL: 'readonly',
+        fetch: 'readonly',
+        console: 'readonly',
+        setTimeout: 'readonly',
+        clearTimeout: 'readonly',
+        self: 'readonly',
+        caches: 'readonly',
+        MediaRecorder: 'readonly',
+        FormData: 'readonly',
+        URLSearchParams: 'readonly',
+        EventTarget: 'readonly',
+        Event: 'readonly',
+        structuredClone: 'readonly',
+        process: 'readonly',
+      },
+    },
+    rules: {
+      'no-console': ['warn', { allow: ['warn', 'error'] }],
+      'no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
+    },
+  },
+];

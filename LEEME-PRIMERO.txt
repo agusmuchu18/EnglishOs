@@ -1,0 +1,52 @@
+ENGLISH OS — LEEME PRIMERO
+
+1. PROBAR LA APLICACIÓN SIN CUENTAS NI CLAVES
+   a. Instalá Node.js 20 o superior.
+   b. Abrí una terminal dentro de esta carpeta.
+   c. Ejecutá: npm ci
+   d. Ejecutá: npm run dev
+   e. Abrí la dirección que aparece. La app empieza en modo local con datos de demostración.
+
+2. COMPROBAR QUE TODO FUNCIONA
+   a. Ejecutá: npx playwright install chromium webkit
+   b. Ejecutá: npm run verify
+   c. El resultado correcto termina sin errores y genera la carpeta dist.
+
+3. CONECTAR SUPABASE
+   a. Creá un proyecto nuevo en Supabase.
+   b. Duplicá .env.example con el nombre .env.
+   c. Pegá VITE_SUPABASE_URL y VITE_SUPABASE_PUBLISHABLE_KEY.
+   d. Nunca pegues service_role, secret keys ni claves de IA en archivos VITE_.
+   e. Aplicá en orden los ocho archivos de supabase/migrations y después supabase/seed.sql.
+   f. Verificá con dos cuentas que ninguna pueda leer o editar filas de la otra.
+
+4. ACTIVAR IA
+   a. Guardá AI_PROVIDER_API_KEY, AI_PROVIDER_URL, AI_MODEL y AI_DAILY_REQUEST_LIMIT como secretos de Supabase.
+   b. Desplegá la función ai-router con validación JWT activa.
+   c. Sin esos secretos, la función usa un proveedor mock determinista que no genera costo.
+
+5. PUBLICAR EN GITHUB PAGES
+   a. Subí el repositorio a GitHub.
+   b. En Settings → Pages elegí GitHub Actions.
+   c. Ejecutá el workflow Deploy English OS.
+   d. Si usás Supabase, cargá las dos variables públicas como secrets/variables del repositorio.
+
+6. INSTALAR EN IPHONE
+   a. Abrí la URL pública en Safari.
+   b. Tocá Compartir → Agregar a inicio.
+   c. Abrí English OS desde el ícono.
+   d. Iniciá una sesión, activá modo avión, completá una review, recuperá conexión y confirmá el estado de sincronización.
+
+7. BACKUP Y RECUPERACIÓN
+   a. En Ajustes elegí “Exportar copia de seguridad”.
+   b. Guardá el JSON fuera del dispositivo.
+   c. Los mazos individuales también se exportan desde Biblioteca.
+
+8. SI ALGO FALLA
+   - Pantalla de configuración: revisá .env y que la clave sea publishable.
+   - Permission denied en una tabla: confirmá los GRANT de las migraciones y luego RLS.
+   - Sin datos al actualizar: una política UPDATE también necesita política SELECT.
+   - IA limitada: esperá al siguiente día UTC o aumentá la cuota de forma consciente.
+   - Micrófono rechazado: la actividad siempre permite respuesta escrita.
+
+La aplicación no necesita credenciales para recorrer la demo. Las pruebas reales de RLS, Storage, login y sincronización entre dispositivos requieren tu proyecto Supabase.
