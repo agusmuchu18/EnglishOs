@@ -17,7 +17,7 @@ ENGLISH OS — LEEME PRIMERO
    b. Duplicá .env.example con el nombre .env.
    c. Pegá VITE_SUPABASE_URL y VITE_SUPABASE_PUBLISHABLE_KEY.
    d. Nunca pegues service_role, secret keys ni claves de IA en archivos VITE_.
-   e. Aplicá en orden los ocho archivos de supabase/migrations y después supabase/seed.sql.
+   e. Aplicá en orden todos los archivos de supabase/migrations y después supabase/seed.sql.
    f. Verificá con dos cuentas que ninguna pueda leer o editar filas de la otra.
 
 4. ACTIVAR IA
@@ -50,3 +50,4 @@ ENGLISH OS — LEEME PRIMERO
    - Micrófono rechazado: la actividad siempre permite respuesta escrita.
 
 La aplicación no necesita credenciales para recorrer la demo. Las pruebas reales de RLS, Storage, login y sincronización entre dispositivos requieren tu proyecto Supabase.
+
