@@ -13,13 +13,12 @@ import { skillModules } from '../data/demoData.js';
 import { exportDeck, resolveDuplicates, validateImport } from '../features/import/importer.js';
 import { createId } from '../utils/id.js';
 import { sm2v1 } from '../scheduler/sm2v1.js';
-import { enqueueMutation } from '../sync/outbox.js';
 import { currentSession, requestPasswordReset, signIn, signOut, signUp } from '../features/auth/authService.js';
 import { renderAuth } from '../features/auth/renderAuth.js';
 import { renderOnboarding } from '../features/onboarding/renderOnboarding.js';
 import { mediaObjectURL, saveLocalMedia } from '../features/media/mediaService.js';
 import { putRecord } from '../db/indexedDb.js';
-import { runSync } from '../sync/syncEngine.js';
+import { loadCloudState, saveCloudState } from '../sync/cloudState.js';
 import { readFileAsText } from '../utils/fileReader.js';
 
 const NAV = [
@@ -110,6 +109,8 @@ export class App {
     this.recordedChunks = [];
     this.sessionResolved = appMode === 'local';
     this.session = null;
+    this.cloudStateReady = false;
+    this.cloudSaveTimer = null;
   }
 
   async start() {
@@ -117,10 +118,13 @@ export class App {
     window.addEventListener('online', () => {
       this.online = true;
       this.render();
-      runSync().then(() => this.toast('Conexión recuperada. Tus cambios se sincronizaron.')).catch((error) => this.toast(error.message));
+      this.flushCloudState().then(() => this.toast('Conexión recuperada. Tus cambios se sincronizaron.')).catch((error) => this.toast(error.message));
     });
     window.addEventListener('offline', () => { this.online = false; this.render(); });
-    appStore.addEventListener('change', () => this.render());
+    appStore.addEventListener('change', () => {
+      this.render();
+      this.queueCloudSave();
+    });
     document.addEventListener('click', (event) => this.onClick(event));
     document.addEventListener('submit', (event) => this.onSubmit(event));
     document.addEventListener('change', (event) => this.onChange(event));
@@ -131,8 +135,30 @@ export class App {
       const { data, error } = await currentSession();
       this.session = error ? null : data.session;
       this.sessionResolved = true;
+      if (this.session) await this.hydrateCloudState();
       this.render();
     }
+  }
+
+  async hydrateCloudState() {
+    this.cloudStateReady = false;
+    const cloudState = await loadCloudState();
+    if (cloudState) appStore.replace(cloudState);
+    else await saveCloudState(appStore.snapshot);
+    this.cloudStateReady = true;
+  }
+
+  queueCloudSave() {
+    if (appMode !== 'supabase' || !this.session || !this.cloudStateReady || !this.online) return;
+    clearTimeout(this.cloudSaveTimer);
+    this.cloudSaveTimer = setTimeout(() => {
+      this.flushCloudState().catch((error) => this.toast(error.message));
+    }, 500);
+  }
+
+  async flushCloudState() {
+    if (appMode !== 'supabase' || !this.session || !this.cloudStateReady || !this.online) return null;
+    return saveCloudState(appStore.snapshot);
   }
 
   render() {
@@ -238,7 +264,7 @@ export class App {
       }
     }
     if (action === 'sign-out') {
-      try { await signOut(); this.session = null; navigate('auth'); }
+      try { await this.flushCloudState(); await signOut(); this.session = null; this.cloudStateReady = false; navigate('auth'); }
       catch (error) { this.toast(error.message); }
     }
     if (action === 'reset-demo' && window.confirm('¿Restablecer todos los datos locales de demostración?')) { appStore.reset(); this.toast('Datos de demostración restablecidos.'); }
@@ -300,6 +326,7 @@ export class App {
             this.toast('Revisá tu email para confirmar la cuenta antes de entrar.');
             return;
           }
+          await this.hydrateCloudState();
           navigate(form.dataset.mode === 'signup' ? 'onboarding' : 'home');
         }
       } catch (error) {
@@ -340,7 +367,6 @@ export class App {
           this.toast(error.message);
         }
       }
-      enqueueMutation({ entity: 'cards', operation: wasEdit ? 'update' : 'insert', payload: { id: cardId, ...input } }).catch(() => {});
       this.toast(wasEdit ? 'Tarjeta actualizada.' : 'Tarjeta creada.');
     }
     if (form.dataset.form === 'activity') {
@@ -418,7 +444,6 @@ export class App {
     const after = sm2v1.review(card, rating, reviewedAt);
     const review = { id: createId('review'), cardId: card.id, rating, before, after, reviewedAt: reviewedAt.toISOString(), schedulerVersion: 'sm2-v1', clientMutationId: createId('client') };
     appStore.addReview(review);
-    enqueueMutation({ entity: 'review_logs', operation: 'insert', payload: review }).catch(() => {});
     this.studySession.history.push(review);
     this.studySession.index += 1;
     this.studySession.revealed = false;
@@ -440,3 +465,4 @@ export class App {
     this.render();
   }
 }
+
