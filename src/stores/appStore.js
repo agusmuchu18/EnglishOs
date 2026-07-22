@@ -67,6 +67,14 @@ class AppStore extends EventTarget {
     this.dispatchEvent(new CustomEvent('change', { detail: this.snapshot }));
   }
 
+  replace(snapshot) {
+    if (!snapshot || snapshot.version !== 1) throw new Error('La copia sincronizada usa una versión incompatible.');
+    this.state = { ...seedState(), ...structuredClone(snapshot) };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(this.state));
+    this.dispatchEvent(new CustomEvent('change', { detail: this.snapshot }));
+    return this.snapshot;
+  }
+
   addDeck(input) {
     const deck = { id: createId('deck'), color: '#275be8', visibility: 'private', archivedAt: null, ...input };
     this.update((state) => state.decks.push(deck));
@@ -104,3 +112,4 @@ class AppStore extends EventTarget {
 }
 
 export const appStore = new AppStore();
+
