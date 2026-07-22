@@ -1,0 +1,30 @@
+{
+  "schema_version": "1.0",
+  "deck": {
+    "name": "English for travel",
+    "description": "Tarjetas de ejemplo para probar el importador de English OS."
+  },
+  "cards": [
+    {
+      "external_id": "travel-001",
+      "type": "phrasal_verb",
+      "front": "check in",
+      "back": "registrarse",
+      "definition": "to register at a hotel or airport",
+      "examples": ["We checked in online."],
+      "cefr_level": "A2",
+      "tags": ["travel", "airport"],
+      "media": []
+    },
+    {
+      "external_id": "travel-002",
+      "type": "sentence",
+      "front": "Could I have an aisle seat?",
+      "back": "¿Podría darme un asiento de pasillo?",
+      "definition": "A polite request at check-in",
+      "examples": ["Could I have an aisle seat, please?"],
+      "cefr_level": "A2",
+      "tags": ["travel", "airport"]
+    }
+  ]
+}
