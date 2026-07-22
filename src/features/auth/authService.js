@@ -15,7 +15,14 @@ export async function signOut() {
   return client.auth.signOut({ scope: 'local' });
 }
 
-export async function requestPasswordReset(email, redirectTo = window.location.origin) {
+function appBaseUrl() {
+  const url = new URL(import.meta.env.BASE_URL, window.location.href);
+  url.hash = '';
+  url.search = '';
+  return url.toString();
+}
+
+export async function requestPasswordReset(email, redirectTo = appBaseUrl()) {
   const client = requireSupabase();
   return client.auth.resetPasswordForEmail(email, { redirectTo });
 }
